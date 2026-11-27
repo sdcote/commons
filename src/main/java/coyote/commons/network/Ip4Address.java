@@ -16,14 +16,13 @@ import java.util.StringTokenizer;
 public class Ip4Address extends IpAddress {
 
   /**
-   * Tests a string to see if it represents a valid IPv4 address. 
-   * <p>
-   * For a string to be considered valid, it must contain four numbers with 
+   * Tests a string to see if it represents a valid IPv4 address.
+   *
+   * <p>For a string to be considered valid, it must contain four numbers with
    * values between 0 and 255, separated by dots - i.e. standard IPv4 dotted-
    * decimal notation.
    * 
-   * <p>
-   * For instance, if <code>addr</code> contains the value "202.122.3.1",
+   * <p>For instance, if <code>addr</code> contains the value "202.122.3.1",
    * <code>isValidIP(addr)</code> will return 'true'.
    * 
    * 
@@ -113,9 +112,9 @@ public class Ip4Address extends IpAddress {
 
   /**
    * Create a query string that is appropriate for use as the target of a PTR
-   * query for an IPv4 address. 
-   * <p>
-   * For instance if <code>addr</code> contains the value "202.122.3.1", 
+   * query for an IPv4 address.
+   *
+   * <p>For instance if <code>addr</code> contains the value "202.122.3.1",
    * <code>IPv4ptrQueryString(addr)</code> will return
    * '1.3.122.202.in-addr.arpa'.
    * 

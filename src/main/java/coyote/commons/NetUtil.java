@@ -809,6 +809,49 @@ public class NetUtil {
 
 
   /**
+   * Return the hostname for the given IP address.
+   *
+   * <p>Assumes the IP address string passed to the method is a dotted-decimal
+   * representing an IPv4 address.
+   *
+   * @param ipaddr the dotted-decimal IPv4 address string to lookup
+   *
+   * @return the hostname for the given IP address, or the passed IP address if
+   *         the hostname could not be determined. Returns the passed value
+   *         without lookup if null or empty.
+   */
+  public static String getHostNameFromIp( String ipaddr ) {
+    if ( ipaddr == null || ipaddr.isEmpty() ) {
+      return ipaddr;
+    }
+
+    try {
+      String[] parts = ipaddr.split( "\\." );
+      if ( parts.length == 4 ) {
+        byte[] ipv4Bytes = new byte[4];
+        for ( int i = 0; i < 4; i++ ) {
+          int octet = Integer.parseInt( parts[i].trim() );
+          if ( octet < 0 || octet > 255 ) {
+            return ipaddr;
+          }
+          ipv4Bytes[i] = (byte)octet;
+        }
+
+        InetAddress addr = InetAddress.getByAddress( ipv4Bytes );
+        String hostname = addr.getCanonicalHostName();
+        if ( hostname != null && !hostname.isEmpty() ) {
+          return hostname;
+        }
+      }
+    } catch ( Exception ex ) {}
+
+    return ipaddr;
+  }
+
+
+
+
+  /**
    * Return the hostname of the localhost in lowercase.
    *
    * @return lowercase representation of the local host or null if it does not resolve

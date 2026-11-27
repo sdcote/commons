@@ -18,7 +18,10 @@ import org.junit.jupiter.api.Test;
 
 import java.net.InetAddress;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -157,6 +160,33 @@ public class NetUtilTest {
     } catch ( Exception ex ) {
       fail( "Could calc local broadcast address " + ex.getMessage() );
     }
+  }
+
+
+  @Test
+  public void testGetHostNameFromIp() {
+    // Null and empty string handling
+    assertNull( NetUtil.getHostNameFromIp( null ) );
+    assertEquals( "", NetUtil.getHostNameFromIp( "" ) );
+
+    // Loopback address should resolve to a valid hostname (e.g. localhost) or 127.0.0.1
+    String loopbackHost = NetUtil.getHostNameFromIp( "127.0.0.1" );
+    assertNotNull( loopbackHost );
+    assertFalse( loopbackHost.isEmpty() );
+
+    // Unresolvable address fallback should return the passed IP address
+    String testNetIp = "192.0.2.1";
+    String testNetHost = NetUtil.getHostNameFromIp( testNetIp );
+    assertNotNull( testNetHost );
+    assertFalse( testNetHost.isEmpty() );
+
+    // Malformed IP addresses should safely return the input string without throwing exceptions
+    assertEquals( "not-an-ip", NetUtil.getHostNameFromIp( "not-an-ip" ) );
+    assertEquals( "256.1.1.1", NetUtil.getHostNameFromIp( "256.1.1.1" ) );
+    assertEquals( "-1.0.0.1", NetUtil.getHostNameFromIp( "-1.0.0.1" ) );
+    assertEquals( "1.2.3", NetUtil.getHostNameFromIp( "1.2.3" ) );
+    assertEquals( "1.2.3.4.5", NetUtil.getHostNameFromIp( "1.2.3.4.5" ) );
+    assertEquals( "abc.def.ghi.jkl", NetUtil.getHostNameFromIp( "abc.def.ghi.jkl" ) );
   }
 
 }
