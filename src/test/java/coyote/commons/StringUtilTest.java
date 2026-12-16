@@ -691,6 +691,59 @@ public class StringUtilTest {
   public void testSoundex() {
     assertEquals("R16300", StringUtil.soundex("Robert"));
     assertEquals("R16300", StringUtil.soundex("Rupert"));
+    assertEquals("A26130", StringUtil.soundex("Ashcraft"));
+  }
+
+  @Test
+  @DisplayName("Soundex census examples and six-character extension")
+  public void testSoundexExamples() {
+    String[][] examples = {
+        {"Robert", "R163", "R16300"}, {"Rupert", "R163", "R16300"},
+        {"Rubin", "R150", "R15000"}, {"Ashcraft", "A261", "A26130"},
+        {"Ashcroft", "A261", "A26130"}, {"Tymczak", "T522", "T52200"},
+        {"Pfister", "P236", "P23600"}, {"Jackson", "J250", "J25000"},
+        {"Washington", "W252", "W25235"}, {"Lee", "L000", "L00000"}
+    };
+    for (String[] example : examples) {
+      assertEquals(example[1], StringUtil.soundex(example[0], 4), example[0]);
+      assertEquals(example[2], StringUtil.soundex(example[0], 6), example[0]);
+      assertEquals(example[2], StringUtil.soundex(example[0]), example[0]);
+    }
+  }
+
+  @Test
+  @DisplayName("Soundex letter mapping and duplicate rules")
+  public void testSoundexMappingAndDuplicates() {
+    String mapping = "01230120032455012623010202";
+    for (int i = 0; i < mapping.length(); i++) {
+      char digit = mapping.charAt(i);
+      assertEquals("A" + (digit == '0' ? "000" : digit + "00"),
+          StringUtil.soundex("A" + (char)('A' + i), 4));
+    }
+    assertEquals("B000", StringUtil.soundex("Bfb", 4));
+    assertEquals("B110", StringUtil.soundex("Babab", 4));
+    assertEquals("B100", StringUtil.soundex("Byb", 4));
+    assertEquals("B000", StringUtil.soundex("Bhwb", 4));
+    assertEquals("A100", StringUtil.soundex("Abhfb", 4));
+    assertEquals("A120", StringUtil.soundex("Abhc", 4));
+    assertEquals("A123", StringUtil.soundex("Abcdlmn", 4));
+    assertEquals("A12345", StringUtil.soundex("Abcdlmn", 6));
+  }
+
+  @Test
+  @DisplayName("Soundex input validation and punctuation")
+  public void testSoundexInput() {
+    assertEquals("O165", StringUtil.soundex(" o'brien ", 4));
+    assertEquals(StringUtil.soundex("SmithJones"), StringUtil.soundex("Smith-Jones"));
+    assertEquals("B000", StringUtil.soundex("B-F", 4));
+    assertThrows(NullPointerException.class, () -> StringUtil.soundex(null));
+    assertThrows(NullPointerException.class, () -> StringUtil.soundex(null, 4));
+    for (String invalid : new String[]{"", " -' ", "123", "A.B", "André", "Abcdlmn!"}) {
+      assertThrows(IllegalArgumentException.class, () -> StringUtil.soundex(invalid, 4), invalid);
+    }
+    for (int invalid : new int[]{-1, 0, 3, 5, 7}) {
+      assertThrows(IllegalArgumentException.class, () -> StringUtil.soundex("Robert", invalid));
+    }
   }
 
   @Test

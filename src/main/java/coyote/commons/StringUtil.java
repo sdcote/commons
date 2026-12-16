@@ -622,36 +622,66 @@ public final class StringUtil {
     }
 
     /**
-     * This will return a 6-character soundex code for the given string.
+     * Returns a six-character Soundex code using census duplicate-suppression rules.
+     * See {@link #soundex(String, int)} for the input rules.
      *
-     * <p> This is useful in detecting alternate spellings of the same name,
-     * helping to detect duplicates.<p>
-     *
-     * <pre> String string[] = { &quot;Stephan&quot;, &quot;Steven&quot;,
-     * &quot;Stevens&quot;, &quot;getSoundexMappingCode&quot; }; for (int indx =
-     * 0; indx &lt; string.length; indx++) System.out.println(string[indx] +
-     * &quot; = &quot; + StringUtil.soundex(string[indx])); </pre>
-     *
-     * @param in The string from which the code is to be generated.
-     * @return the soundex string
+     * @param in the name to encode
+     * @return the six-character Soundex code
+     * @throws NullPointerException if the name is null
+     * @throws IllegalArgumentException if the name has no ASCII letters or contains unsupported characters
      */
     public static String soundex(final String in) {
-        final char[] out = {'0', '0', '0', '0', '0', '0'};
+        return soundex(in, 6);
+    }
 
-        char last, mapped;
-        int incount = 1, count = 1;
-        out[0] = Character.toUpperCase(in.charAt(0));
-        last = StringUtil.getSoundexMappingCode(in.charAt(0));
-
-        while ((incount < in.length()) && ((mapped = StringUtil.getSoundexMappingCode(in.charAt(incount++))) != 0) && (count < out.length)) {
-            if ((mapped != '0') && (mapped != last)) {
-                out[count++] = mapped;
-            }
-
-            last = mapped;
+    /**
+     * Returns a four-character US census Soundex code or its six-character extension.
+     * ASCII letters are case-insensitive; spaces, apostrophes and hyphens are ignored.
+     * Other characters, including non-ASCII letters, must be normalized by the caller.
+     * Vowels and Y separate repeated codes, while H and W do not.
+     *
+     * @param in the name to encode, containing at least one ASCII letter
+     * @param length the desired code length, either 4 or 6
+     * @return the uppercase, zero-padded Soundex code
+     * @throws NullPointerException if the name is null
+     * @throws IllegalArgumentException if the length or name is invalid
+     */
+    public static String soundex(final String in, final int length) {
+        java.util.Objects.requireNonNull(in, "name");
+        if (length != 4 && length != 6) {
+            throw new IllegalArgumentException("Soundex length must be 4 or 6");
         }
 
-        return (new String(out));
+        final char[] out = new char[length];
+        java.util.Arrays.fill(out, '0');
+        int count = 0;
+        char last = '0';
+        for (int i = 0; i < in.length(); i++) {
+            char ch = in.charAt(i);
+            if (ch == ' ' || ch == '\'' || ch == '-') {
+                continue;
+            }
+            if (ch >= 'a' && ch <= 'z') {
+                ch = (char)(ch - 'a' + 'A');
+            }
+            if (ch < 'A' || ch > 'Z') {
+                throw new IllegalArgumentException("Soundex name contains an unsupported character");
+            }
+            final char mapped = getSoundexMappingCode(ch);
+            if (count == 0) {
+                out[count++] = ch;
+                last = mapped;
+            } else if (ch != 'H' && ch != 'W') {
+                if (mapped != '0' && mapped != last && count < out.length) {
+                    out[count++] = mapped;
+                }
+                last = mapped;
+            }
+        }
+        if (count == 0) {
+            throw new IllegalArgumentException("Soundex name must contain an ASCII letter");
+        }
+        return new String(out);
     }
 
     /**
