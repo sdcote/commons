@@ -23,7 +23,7 @@ This project uses JitPack to build and publish the library. The build and publis
 Releasing a new version is as easy as pushing a release tag to the main branch. The build and publish process will be triggered automatically by Drone CI and JitPack.
 
 ```bash
-git tag -a v1.20.0 -m "Release v1.20.0"
+git tag -a v1.20.0 -m "Release 1.20.0"
 git push origin v1.20.0
 ```
 
