@@ -1,6 +1,3 @@
-[![Build Status](https://drone.io/github.com/sdcote/commons/status.png)](https://drone.io/github.com/sdcote/commons/latest)
-[ ![Download](https://api.bintray.com/packages/sdcote/maven/Commons/images/download.svg)](https://bintray.com/sdcote/maven/Commons/_latestVersion)
-
 Coyote Commons
 ==============
 
@@ -17,3 +14,34 @@ Security
 There are several security related classes in this package including encryption utilities and a security context model to implement Role Based Access Control (RBAC) in any Java component. Multiple security contexts can be supported and the permissions model is extensible.
  
 These security classes form the building blocks of more secure components and require their proper employment at the application level to secure a component or application.
+
+
+Build and Publish
+-----------------
+This project uses JitPack to build and publish the library. The build and publish process is automated using Drone CI and JitPack. The build process is defined in the jitpack.yml file and the publish process is defined in the .drone.yml file. The build and publish process is triggered by a push to the master branch or a tag push.
+
+Releasing a new version is as easy as pushing a release tag to the main branch. The build and publish process will be triggered automatically by Drone CI and JitPack.
+
+```bash
+git tag -a v1.20.0 -m "Release v1.20.0"
+git push origin v1.20.0
+```
+
+Consuming the dependency just need to use the jitpack.io repository and reference the release tag (or commit id):
+
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.sdcote</groupId>
+        <artifactId>commons</artifactId>
+        <version>v1.20.0</version>
+    </dependency>
+</dependencies>
+```
