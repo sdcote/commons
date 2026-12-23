@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 
 
 /**
- * This is group of static functions to work with files.
+ * This is a group of static functions to work with files.
  */
 public final class FileUtil {
 

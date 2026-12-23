@@ -7,7 +7,7 @@ This is a library of various utility classes to make life a bit easier. It was d
 
 Sure there is probably a function in this collection that is already provided by another commons project, but I/we were just not interested in adding another dependency to our project just for a function or two.
 
-This library will grow as I go through my code libraries and find useful functions and classes in other projects. 
+This library will grow as I go through my code libraries and find useful functions and classes in other projects.
 
 Security
 --------
@@ -45,3 +45,16 @@ Consuming the dependency just need to use the jitpack.io repository and referenc
     </dependency>
 </dependencies>
 ```
+
+Features 
+========
+
+Snap Jobs
+---------
+Snap Jobs (`coyote.commons.snap.SnapJob`) provide a lightweight, configuration-driven framework for creating and running standalone or scheduled Java jobs without CLI boilerplate. Extend `coyote.commons.snap.AbstractSnapJob` to implement your job logic, define one or more jobs (along with optional cron/interval schedules, logging, and an embedded HTTP management server) in a JSON configuration file, and launch them from the command line using `coyote.BootStrap`:
+
+```bash
+java -cp "target/commons-1.20.0.jar:lib/*" coyote.BootStrap myjob.json
+```
+
+See the [Snap Jobs Guide](docs/SnapJobs.md) for detailed instructions on creating custom jobs, configuring single or multi-job schedules, using `coyote.BootStrap`, and running jobs from the command line.
